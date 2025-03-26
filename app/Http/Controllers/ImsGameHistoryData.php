@@ -16,12 +16,6 @@ class ImsGameHistoryData extends Controller
         $gameInput = $request->filled('game') ? $request->input('game') : false;
         $filterColumn = $request->input('filterColumn');
 
-        Log::info('These are the parameters: ', [
-            'playerInput' => $playerInput,
-            'gameInput' => $gameInput,
-            'filterColumn' => $filterColumn
-        ]);
-
         if (!$filterColumn) {
             return response()->json(["error" => 'Fill up the filter column field'], 400);
         }
@@ -48,9 +42,6 @@ class ImsGameHistoryData extends Controller
             SUM(prog_win) as prog_win
         ";
 
-        Log::info('These are groupdata:',['group data'=>$groupByColumns]);
-        Log::info('These are select columnds:',['group data'=>$selectColumns]);
-
         $data = ImsRoundHistory::selectRaw($selectRawString)
             ->when($playerInput !== false, function ($query) use ($playerInput) {
                 return $query->where('player_name', $playerInput);
@@ -62,8 +53,6 @@ class ImsGameHistoryData extends Controller
                 return $query->groupBy(...$groupByColumns);
             })
             ->get();
-
-        Log::info('These are the data:',['data'=>$data]);
 
         return response()->json($data, 200);
     }

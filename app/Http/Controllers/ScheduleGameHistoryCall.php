@@ -20,15 +20,19 @@ class ScheduleGameHistoryCall extends Controller
 
     public function __invoke()
     {
-        Log::info('uuid', ['uuid' => $this->uuid]);
+        ini_set('memory_limit', '256M');
 
-        Log::info('Triggering scheduled game history call');
+        // Log::info('uuid', ['uuid' => $this->uuid]);
+
+        // Log::info('Triggering scheduled game history call');
 
         $filters = json_encode([
             'casino' => ["3811"],
             'daterange' => json_encode([
-                'startdate' => "2023-04-07 00:00:00",
-                'enddate' => "2023-04-07 23:59:59",
+                // 'startdate' => "2023-04-07 00:00:00",
+                // 'enddate' => "2023-04-07 23:59:59",
+                'startdate' => "2025-01-01 00:00:00",
+                'enddate' => "2025-01-01 00:01:00",
             ]),
             'sdin' => "2",
             'siaccounts' => "3",
@@ -47,6 +51,8 @@ class ScheduleGameHistoryCall extends Controller
 
         $ch = curl_init();
 
+        // Log::info('This is the filter', ['data' => json_decode($filters)]);
+
         curl_setopt($ch, CURLOPT_URL, env('API_BOT_URL'));
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $formData);
@@ -59,14 +65,14 @@ class ScheduleGameHistoryCall extends Controller
         $log = new LogRecord();
         $log->request_body = json_encode($formData);
         $log->meta_data = json_encode(curl_getinfo($ch));
-        $log->endpoint = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
+        $log->endpoint = env('API_BOT_URL');
         $log->platform = 'midway';
         $log->log_ticket = $this->uuid;
         $log->save();
         
         $response = curl_exec($ch);
 
-        var_dump(($response));
+        // var_dump(($response));
 
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
@@ -76,7 +82,7 @@ class ScheduleGameHistoryCall extends Controller
             $log->save();
         } else {
             Log::info('Successful API call', ['response' => $response]);
-            $log->response_body = $response;
+            // $log->response_body = $response;
             $log->status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $log->log_message = 'Successful scheduled API call';
             $log->save();
@@ -85,7 +91,7 @@ class ScheduleGameHistoryCall extends Controller
         curl_close($ch);
 
         $encodedResponse = json_decode($response);
-        Log::info('Successful API call', ['response' => $encodedResponse]);
+        // Log::info('Showing response', ['response' => $encodedResponse]);
 
         $responseData = $encodedResponse->data;
 

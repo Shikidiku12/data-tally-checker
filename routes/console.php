@@ -18,7 +18,7 @@ Schedule::call(function () use (&$uuid) {
     Log::info('uuid', ['uuid' => $uuid]);
     (new ScheduleGameHistoryCall($uuid))();
 })
-    ->everyThreeMinutes()
+    ->everyTwoMinutes()
     ->onFailure(function () use (&$uuid) {
         if (!$uuid) {
             $uuid = Str::uuid()->toString();
@@ -28,7 +28,7 @@ Schedule::call(function () use (&$uuid) {
         $log->endpoint = env('API_BOT_URL');
         $log->log_message = 'Internal error occurred during the scheduled work';
         $log->platform = 'midway';
-        $log->uuid = $uuid;
+        $log->log_ticket = $uuid;
         $log->save();
 
         Log::error('Scheduled task failed!', ['uuid' => $uuid]);

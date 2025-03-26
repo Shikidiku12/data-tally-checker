@@ -12,6 +12,8 @@ class RawDataPull extends Controller
 {
     public function __invoke(Request $request)
     {
+        set_time_limit(120);
+
         $uuid = Str::uuid()->toString();
 
         Log::info('uuid', ['uuid' => $uuid]);
@@ -21,13 +23,17 @@ class RawDataPull extends Controller
         $filters = json_encode([
             'casino' => ["3811"],
             'daterange' => json_encode([
-                'startdate' => $request->input('startDate'),
-                'enddate' => $request->input('endDate'),
+                // 'startdate' => $request->input('startDate'),
+                // 'enddate' => $request->input('endDate'),
+                'startdate' => "2025-01-01 00:00:00",
+                'enddate' => "2025-01-01 00:01:00"
             ]),
             'sdin' => "2",
             'siaccounts' => "3",
             'currency' => ["MYR"],
         ]);
+
+        Log::info('This is the filter', ['data' => json_decode($filters)]);
 
         $formData = [
             'reportId' => 'Reporting___Game_history',
@@ -41,14 +47,17 @@ class RawDataPull extends Controller
 
         $ch = curl_init();
 
+        Log::info('environement url', ['url' => env('API_BOT_URL')]);
+
         curl_setopt($ch, CURLOPT_URL, env('API_BOT_URL'));
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $formData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Content-Type: multipart/form-data"
-        ]);
+        // curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        //     "Content-Type: multipart/form-data"
+        // ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 180);
 
         $log = new LogRecord();
         $log->request_body = json_encode($formData);
@@ -61,16 +70,16 @@ class RawDataPull extends Controller
         $response = curl_exec($ch);
 
         var_dump(($response));
+        Log::info('Showing response', ['response' => $response]);
 
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
             Log::info('Error: ', ['error' => $response]);
             $log->status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $log->log_message = 'Error occured during manual API call';
+            $log->log_message = 'Error occured during manual API call' . curl_errno($ch);
             $log->save();
         } else {
             Log::info('Successful API call', ['response' => $response]);
-            $log->response_body = $response;
             $log->status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $log->log_message = 'Successful manual API call';
             $log->save();
@@ -79,7 +88,7 @@ class RawDataPull extends Controller
         curl_close($ch);
 
         $encodedResponse = json_decode($response);
-        Log::info('Successful API call', ['response' => $encodedResponse]);
+        Log::info('Showing response', ['response' => $encodedResponse]);
 
         $responseData = $encodedResponse->data;
 
@@ -96,5 +105,9 @@ class RawDataPull extends Controller
                 'currency' => $item->currencycode ?? null,
             ]);
         }
+
+        return response()->json(['yey' => 'yey'], 200)
+            ->header('Access-Control-Allow-Origin', 'http://localhost:8000')
+            ->header('Access-Control-Allow-Credentials', 'true');
     }
 }

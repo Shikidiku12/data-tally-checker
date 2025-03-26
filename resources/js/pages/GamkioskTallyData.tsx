@@ -8,7 +8,7 @@ const filterColumnOptions = [
   'game',
 ];
 
-const GamzoTallyData = () => {
+const GamkioskTallyData = () => {
   const [data, setData] = useState([]);
   const [reportBy, setReportBy] = React.useState('daily');
   const [game, setGame] = useState('');
@@ -128,4 +128,4 @@ const GamzoTallyData = () => {
   )
 }
 
-export default GamzoTallyData
+export default GamkioskTallyData
