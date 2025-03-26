@@ -1,8 +1,7 @@
 import { Box, Button, Checkbox, Grid, Grid2, InputLabel, ListItemText, MenuItem, OutlinedInput, Select, SelectChangeEvent, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography, useTheme } from '@mui/material';
 import axios from 'axios'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Paper from '@mui/material/Paper';
-import Chip from '@mui/material/Chip';
 
 const filterColumnOptions = [
   'daily',
@@ -11,35 +10,36 @@ const filterColumnOptions = [
 ];
 
 const MidwayTallyData = () => {
-  // TODO:
-  //  Add filters to the data pulled
-
   const [data, setData] = useState([]);
-  const [reportBy, setReportBy] = React.useState('daily');
   const [formData, setFormData] = useState({
     game: "",
     player: "",
   });
-  // const [game, setGame] = useState('');
-  // const [player, setPlayer] = useState('');
   const [filterColumn, setFilterColumn] = useState(['daily']);
+  const [filterOption, setFilterOption] = useState<string[]>(['daily']);
+  const filterOptionRef = useRef<string[]>(['daily']);
 
-  const theme = useTheme();
+  // const filterColumnRef = useRef<string[]>(["daily"]);
 
-  const handleFilterChange = (event: SelectChangeEvent<typeof filterColumn>) => {
-    const {
-      target: { value },
-    } = event;
-    setFilterColumn(
-      // On autofill we get a stringified value.
-      typeof value === 'string' ? value.split(',') : value,
-    );
+  // const handleFilterChange = (event: SelectChangeEvent<typeof filterColumn>) => {
+  //   const {
+  //     target: { value },
+  //   } = event;
+  //   setFilterOption(
+  //     typeof value === 'string' ? value.split(',') : value,
+  //   );
+  // };
+
+  const handleFilterChange = (event: SelectChangeEvent<typeof filterOptionRef.current>) => {
+    const { target: { value } } = event;
+    setFilterOption(typeof value === 'string' ? value.split(',') : value);
+    filterOptionRef.current = typeof value === 'string' ? value.split(',') : value;
   };
 
   const handleFormChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
       ...formData,
-      [event.target.name]: event.target.value, // Update based on the field name
+      [event.target.name]: event.target.value,
     });
   };
 
@@ -48,11 +48,13 @@ const MidwayTallyData = () => {
       params: {
         game: formData.game,
         player: formData.player,
-        filterColumn: filterColumn.join(),
+        // filterColumn: filterColumn.join(),
+        filterColumn: filterOptionRef.current.join()
       }
     })
       .then(response => {
         setData(response.data);
+        setFilterColumn(filterOption)
       })
       .catch(error => {
         console.error("Error fetching data:", error);
@@ -103,14 +105,16 @@ const MidwayTallyData = () => {
                 labelId="demo-multiple-checkbox-label"
                 id="demo-multiple-checkbox"
                 multiple
-                value={filterColumn}
+                // value={filterOption}
+                value={filterOption}
                 onChange={handleFilterChange}
                 input={<OutlinedInput label="Tag" />}
                 renderValue={(selected) => selected.join(', ')}
               >
                 {filterColumnOptions.map((filter) => (
                   <MenuItem key={filter} value={filter}>
-                    <Checkbox checked={filterColumn.includes(filter)} />
+                    {/* <Checkbox checked={filterOption.includes(filter)} /> */}
+                    <Checkbox checked={filterOptionRef.current.includes(filter)} />
                     <ListItemText primary={filter} />
                   </MenuItem>
                 ))}

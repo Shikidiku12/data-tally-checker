@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('log_record', function (Blueprint $table) {
             $table->id();
-            $table->string('request_body', length:500)->nullable();
+            $table->string('request_body', length:700)->nullable();
             $table->string('meta_data', length:1000)->nullable();
             $table->string('response_body', length:500)->nullable();
             $table->integer('status')->nullable();

@@ -18,7 +18,7 @@ Schedule::call(function () use (&$uuid) {
     Log::info('uuid', ['uuid' => $uuid]);
     (new ScheduleGameHistoryCall($uuid))();
 })
-    ->everyTwoMinutes()
+    ->everyMinute()
     ->onFailure(function () use (&$uuid) {
         if (!$uuid) {
             $uuid = Str::uuid()->toString();

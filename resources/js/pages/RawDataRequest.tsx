@@ -10,10 +10,6 @@ const RawDataRequest = () => {
   const [platform, setPlatform] = useState('midway')
   const [startDate, setStartDate] = useState<Dayjs | null>(null);
   const [endDate, setEndDate] = useState<Dayjs | null>(null);
-  // const [date, setDate] = React.useState<DateRange<Dayjs>>([
-  //     dayjs('2022-04-17'),
-  //     dayjs('2022-04-21'),
-  // ]);
 
   const handleSearch = () => {
     const formattedStartDate = startDate ? startDate.format('YYYY-MM-DD HH:mm:ss') : '';

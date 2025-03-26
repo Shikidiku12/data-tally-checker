@@ -6,21 +6,20 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class ImsRoundHistory extends Model
+class ImsAggregatedStatistics extends Model
 {
     use HasFactory;
 
-    protected $table = 'ims_round_history';
+    protected $table = 'ims_aggregated_statistics';
 
     protected $fillable = [
         'player_name',
         'ims_game_name',
-        'round_code',
         'bet',
         'win',
         'prog_bet',
         'prog_win',
-        'completion_date',
+        'game_date',
         'currency',
     ];
 

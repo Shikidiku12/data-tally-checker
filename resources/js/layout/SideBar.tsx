@@ -5,9 +5,7 @@ import { Link } from 'react-router-dom'
 const SideBar = ({ toggleDrawer }) => {
   const optionList = [
     { 'option': 'Midway Integration', 'path': 'midway' },
-    // TO DO: Implement GAMKIOSK
-    // { 'option': 'Gamkiosk Integration', 'path': 'gamkiosk' },
-    { 'option': 'Raw Data Pull', 'path': 'raw' },
+    // { 'option': 'Raw Data Pull', 'path': 'raw' },
     { 'option': 'Log Records', 'path': 'log-record' },
   ]
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ImsAggregatedStatistics;
 use App\Models\ImsRoundHistory;
 // use Illuminate\Container\Attributes\DB;
 use Illuminate\Http\Request;
@@ -22,12 +23,12 @@ class ImsGameHistoryData extends Controller
 
         $filterColumnArray = explode(',', $filterColumn);
 
-        $dailyColumn = in_array('daily', $filterColumnArray) ? DB::raw('DATE(completion_date)') : null;
+        $dailyColumn = in_array('daily', $filterColumnArray) ? DB::raw('DATE(game_date)') : null;
         $playerColumn = in_array('player', $filterColumnArray) ? 'player_name' : null;
         $gameColumn = in_array('game', $filterColumnArray) ? 'ims_game_name' : null;
 
         $selectColumns = [];
-        if (in_array('daily', $filterColumnArray)) $selectColumns[] = 'DATE(completion_date) as day';
+        if (in_array('daily', $filterColumnArray)) $selectColumns[] = 'DATE(game_date) as day';
         if (in_array('player', $filterColumnArray)) $selectColumns[] = 'player_name';
         if (in_array('game', $filterColumnArray)) $selectColumns[] = 'ims_game_name';
 
@@ -42,7 +43,7 @@ class ImsGameHistoryData extends Controller
             SUM(prog_win) as prog_win
         ";
 
-        $data = ImsRoundHistory::selectRaw($selectRawString)
+        $data = ImsAggregatedStatistics::selectRaw($selectRawString)
             ->when($playerInput !== false, function ($query) use ($playerInput) {
                 return $query->where('player_name', $playerInput);
             })

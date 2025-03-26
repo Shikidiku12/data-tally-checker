@@ -65,11 +65,11 @@ const LogRecord = () => {
             <TableHead>
               <TableRow>
                 <TableCell>Date</TableCell>
-                <TableCell align="right">Log Ticket</TableCell>
-                <TableCell align="right">Platform</TableCell>
-                <TableCell align="right">Message</TableCell>
-                <TableCell align="right">Status</TableCell>
-                <TableCell align="right">Details</TableCell>
+                <TableCell>Log Ticket</TableCell>
+                <TableCell>Platform</TableCell>
+                <TableCell>Message</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Details</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -79,11 +79,11 @@ const LogRecord = () => {
                   sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                 >
                   <TableCell component="th" scope="row">{row.created_at}</TableCell>
-                  <TableCell align="right">{row.log_ticket}</TableCell>
-                  <TableCell align="right">{row.platform}</TableCell>
-                  <TableCell align="right">{row.log_message}</TableCell>
-                  <TableCell align="right">{row.status}</TableCell>
-                  <TableCell align="right">
+                  <TableCell>{row.log_ticket}</TableCell>
+                  <TableCell>{row.platform}</TableCell>
+                  <TableCell>{row.log_message}</TableCell>
+                  <TableCell>{row.status}</TableCell>
+                  <TableCell>
                     <Button variant="outlined" onClick={() => handleClickOpenDialog(key)}>
                       <ReadMoreIcon />
                     </Button>
@@ -130,7 +130,6 @@ const LogRecord = () => {
                 <TableCell >Message</TableCell>
                 <TableCell >Status</TableCell>
                 <TableCell >Request</TableCell>
-                <TableCell >Response</TableCell>
                 <TableCell >Metadata</TableCell>
                 <TableCell >Endpoint</TableCell>
               </TableRow>
@@ -145,7 +144,6 @@ const LogRecord = () => {
                 <TableCell sx={{ maxWidth: "5vw", wordWrap: 'break-word', whiteSpace: 'normal', }}>{dialogData.log_message}</TableCell>
                 <TableCell >{dialogData.status}</TableCell>
                 <TableCell sx={{ maxWidth: "15vw", wordWrap: 'break-word', whiteSpace: 'normal', }}>{dialogData.request_body}</TableCell>
-                <TableCell sx={{ maxWidth: "15vw", wordWrap: 'break-word', whiteSpace: 'normal', }}>{dialogData.response_body}</TableCell>
                 <TableCell sx={{ maxWidth: "15vw", wordWrap: 'break-word', whiteSpace: 'normal', }}>{dialogData.meta_data}</TableCell>
                 <TableCell sx={{ maxWidth: "15vw", wordWrap: 'break-word', whiteSpace: 'normal', }}>{dialogData.endpoint}</TableCell>
               </TableRow>
