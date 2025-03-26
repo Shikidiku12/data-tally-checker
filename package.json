@@ -1,0 +1,27 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.0.0",
+        "@vitejs/plugin-react": "^4.3.4",
+        "axios": "^1.7.4",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^1.2.0",
+        "react-router-dom": "^7.4.0",
+        "tailwindcss": "^4.0.0",
+        "vite": "^6.0.11"
+    },
+    "dependencies": {
+        "@mui/icons-material": "^6.4.8",
+        "@mui/material": "^6.4.8",
+        "@mui/x-date-pickers": "^7.28.0",
+        "dayjs": "^1.11.13",
+        "moment": "^2.30.1",
+        "react": "^19.0.0",
+        "react-dom": "^19.0.0"
+    }
+}
