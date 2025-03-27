@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ImsAggregatedStatistics;
 use App\Models\ImsRoundHistory;
 use App\Models\LogRecord;
 use Illuminate\Http\Request;
@@ -93,7 +94,7 @@ class RawDataPull extends Controller
         $responseData = $encodedResponse->data;
 
         foreach ($responseData as $item) {
-            ImsRoundHistory::create([
+            ImsAggregatedStatistics::create([
                 'player_name' => $item->username ?? null,
                 'ims_game_name' => $item->gamename ?? null,
                 'round_code' => $item->gamecode ?? null,
