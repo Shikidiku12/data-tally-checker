@@ -11,5 +11,11 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::get('/game-history/midway', ImsGameHistoryData::class);
+Route::get('/quick-data-test', ImsGameHistoryData::class);
+
 Route::get('/log-record', LogRecord::class);
 Route::get('/raw-data', RawDataPull::class);
+
+Route::get('/test', function (Request $request) {
+    return response()->json(['message' => 'API is working'], 200);
+});

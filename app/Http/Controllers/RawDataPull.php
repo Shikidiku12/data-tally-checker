@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ImsAggregatedStatistics;
 use App\Models\ImsRoundHistory;
 use App\Models\LogRecord;
 use Illuminate\Http\Request;
@@ -69,8 +70,9 @@ class RawDataPull extends Controller
 
         $response = curl_exec($ch);
 
-        var_dump(($response));
         Log::info('Showing response', ['response' => $response]);
+
+        return response()->json([],200);
 
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
@@ -93,7 +95,7 @@ class RawDataPull extends Controller
         $responseData = $encodedResponse->data;
 
         foreach ($responseData as $item) {
-            ImsRoundHistory::create([
+            ImsAggregatedStatistics::create([
                 'player_name' => $item->username ?? null,
                 'ims_game_name' => $item->gamename ?? null,
                 'round_code' => $item->gamecode ?? null,
