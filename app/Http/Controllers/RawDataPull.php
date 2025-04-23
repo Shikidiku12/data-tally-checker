@@ -70,9 +70,9 @@ class RawDataPull extends Controller
 
         $response = curl_exec($ch);
 
-        Log::info('Showing response', ['response' => $response]);
+        // Log::info('Showing response', ['response' => $response]);
 
-        return response()->json([],200);
+        // return response()->json([],200);
 
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
