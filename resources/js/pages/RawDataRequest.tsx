@@ -78,8 +78,10 @@ const RawDataRequest = () => {
           <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
             <TableHead>
               <TableRow>
-                <TableCell>Day</TableCell>
+                <TableCell>Date</TableCell>
                 <TableCell align="right">Currency</TableCell>
+                <TableCell align="right">Username</TableCell>
+                <TableCell align="right">Game</TableCell>
                 <TableCell align="right">Bet</TableCell>
                 <TableCell align="right">Win</TableCell>
                 <TableCell align="right">Progressive Bet</TableCell>
@@ -92,12 +94,14 @@ const RawDataRequest = () => {
                   key={key}
                   sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                 >
-                  <TableCell component="th" scope="row">{row.day}</TableCell>
-                  <TableCell align="right">{row.currency}</TableCell>
-                  <TableCell align="right">{row.bet}</TableCell>
-                  <TableCell align="right">{row.win}</TableCell>
-                  <TableCell align="right">{row.prog_bet}</TableCell>
-                  <TableCell align="right">{row.prog_win}</TableCell>
+                  <TableCell component="th" scope="row">{row.gamehour}</TableCell>
+                  <TableCell align="right">{row.currencycode}</TableCell>
+                  <TableCell align="right">{row.username}</TableCell>
+                  <TableCell align="right">{row.gamename}</TableCell>
+                  <TableCell align="right">{row.totalbets}</TableCell>
+                  <TableCell align="right">{row.totalwins}</TableCell>
+                  <TableCell align="right">{row.progressiveshare}</TableCell>
+                  <TableCell align="right">{row.jackpotwins}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

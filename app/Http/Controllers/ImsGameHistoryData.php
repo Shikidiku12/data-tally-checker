@@ -3,8 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ImsAggregatedStatistics;
-use App\Models\ImsRoundHistory;
-// use Illuminate\Container\Attributes\DB;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,6 +15,9 @@ class ImsGameHistoryData extends Controller
         $playerInput = $request->filled('player') ? $request->input('player') : false;
         $gameInput = $request->filled('game') ? $request->input('game') : false;
         $filterColumn = $request->input('filterColumn');
+
+        $firstDay = Carbon::today()->startOfMonth()->toDateString();
+        $currentDay = Carbon::now();
 
         if (!$filterColumn) {
             return response()->json(["error" => 'Fill up the filter column field'], 400);
@@ -53,6 +55,7 @@ class ImsGameHistoryData extends Controller
             ->when(!empty($groupByColumns), function ($query) use ($groupByColumns) {
                 return $query->groupBy(...$groupByColumns);
             })
+            ->whereBetween('game_date', [$firstDay, $currentDay])
             ->get();
 
         return response()->json($data, 200);

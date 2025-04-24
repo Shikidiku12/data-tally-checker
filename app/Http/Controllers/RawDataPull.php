@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ImsAggregatedStatistics;
 use App\Models\ImsRoundHistory;
 use App\Models\LogRecord;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -21,43 +22,63 @@ class RawDataPull extends Controller
 
         Log::info('Triggering manual game history call');
 
+        // Game History API Call
+        // $filters = json_encode([
+        //     'casino' => ["3811"],
+        //     'daterange' => json_encode([
+        //         'startdate' => $request->input('startDate'),
+        //         'enddate' => $request->input('endDate'),
+        //         // 'startdate' => "2025-01-01 00:00:00",
+        //         // 'enddate' => "2025-01-01 00:01:00"
+        //     ]),
+        //     'sdin' => "2",
+        //     'siaccounts' => "3",
+        //     'currency' => ["MYR"],
+        // ]);
+
+        // $formData = [
+        //     'reportId' => 'Reporting___Game_history',
+        //     'configurationCode' => '258276',
+        //     'format' => 'json',
+        //     'apikey' => env('API_BOT_KEY'),
+        //     'filters' => $filters,
+        //     'outputs' => 'gamedate,gamecode,gamename,currencycode,bet,totalwins,username,progressiveshare,jackpotwin',
+        //     'jsonOptions' => json_encode(["includeLegend" => "none"]),
+        // ];
+
+        // ###################
+
         $filters = json_encode([
-            'casino' => ["3811"],
-            'daterange' => json_encode([
-                // 'startdate' => $request->input('startDate'),
-                // 'enddate' => $request->input('endDate'),
-                'startdate' => "2025-01-01 00:00:00",
-                'enddate' => "2025-01-01 00:01:00"
-            ]),
+            'frgame' => "true",
             'sdin' => "2",
-            'siaccounts' => "3",
-            'currency' => ["MYR"],
+            'frozen' => "3",
+            'casino' => ["3811"],
+            'siaccounts' => "2",
+            'daterange' => json_encode([
+                'startdate' => $request->input('startDate'),
+                'enddate' => $request->input('endDate'),
+            ]),
+            'time_zone_picker' => "Asia/Kuala_Lumpur",
+            'reportBy' => "playercode,game,gamehour,sessionid",
         ]);
 
-        Log::info('This is the filter', ['data' => json_decode($filters)]);
-
         $formData = [
-            'reportId' => 'Reporting___Game_history',
-            'configurationCode' => '258276',
+            'reportId' => 'Reporting___Aggregated_games',
+            'configurationCode' => '258701',
             'format' => 'json',
-            'apikey' => env('API_BOT_KEY'),
+            'apikey' => 'AK-2-Dv7dryci5qBjqOr0eXLgF30DQ55-JBwWN9crxmc-LL',
             'filters' => $filters,
-            'outputs' => 'gamedate,gamecode,gamename,currencycode,bet,totalwins,username,progressiveshare,jackpotwin',
+            'outputs' => 'currencycode,gamehour,playercode,username,gamename,totalbets,totalwins,progressiveshare,jackpotwins',
             'jsonOptions' => json_encode(["includeLegend" => "none"]),
         ];
 
         $ch = curl_init();
-
-        Log::info('environement url', ['url' => env('API_BOT_URL')]);
 
         curl_setopt($ch, CURLOPT_URL, env('API_BOT_URL'));
         curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $formData);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        // curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        //     "Content-Type: multipart/form-data"
-        // ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 180);
 
         $log = new LogRecord();
@@ -70,10 +91,6 @@ class RawDataPull extends Controller
 
         $response = curl_exec($ch);
 
-        // Log::info('Showing response', ['response' => $response]);
-
-        // return response()->json([],200);
-
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
             Log::info('Error: ', ['error' => $response]);
@@ -81,7 +98,7 @@ class RawDataPull extends Controller
             $log->log_message = 'Error occured during manual API call' . curl_errno($ch);
             $log->save();
         } else {
-            Log::info('Successful API call', ['response' => $response]);
+            Log::info('Successful API call');
             $log->status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $log->log_message = 'Successful manual API call';
             $log->save();
@@ -90,25 +107,38 @@ class RawDataPull extends Controller
         curl_close($ch);
 
         $encodedResponse = json_decode($response);
-        Log::info('Showing response', ['response' => $encodedResponse]);
 
         $responseData = $encodedResponse->data;
 
+        $chunkedData = [];
+        $chunkedDataElement = [];
+        $chunkedDataCounter = 0;
+
         foreach ($responseData as $item) {
-            ImsAggregatedStatistics::create([
-                'player_name' => $item->username ?? null,
-                'ims_game_name' => $item->gamename ?? null,
-                'round_code' => $item->gamecode ?? null,
-                'bet' => $item->bet ?? null,
-                'win' => $item->totalwins ?? null,
-                'prog_bet' => $item->progressiveshare ?? null,
-                'prog_win' => $item->jackpotwin ?? null,
-                'completion_date' => $item->gamedate ?? null,
-                'currency' => $item->currencycode ?? null,
-            ]);
+            if ($chunkedDataCounter !== 1000) {
+                $chunkedDataElement[] = [
+                    'player_name' => $item->username ?? null,
+                    'ims_game_name' => $item->gamename ?? null,
+                    'bet' => $item->totalbets ?? null,
+                    'win' => $item->totalwins ?? null,
+                    'prog_bet' => $item->progressiveshare ?? null,
+                    'prog_win' => $item->jackpotwins ?? null,
+                    'game_date' => Carbon::parse($item->gamehour)->format('Y-m-d H:i:s') ?? null,
+                    'currency' => $item->currencycode ?? null,
+                ];
+                $chunkedDataCounter++;
+            } else {
+                $chunkedData[] = $chunkedDataElement;
+                $chunkedDataElement = [];
+                $chunkedDataCounter = 0;
+            }
         }
 
-        return response()->json(['yey' => 'yey'], 200)
+        foreach ($chunkedData as $data) {
+            ImsAggregatedStatistics::insert($data);
+        }
+
+        return response()->json($responseData, 200)
             ->header('Access-Control-Allow-Origin', 'http://localhost:8000')
             ->header('Access-Control-Allow-Credentials', 'true');
     }

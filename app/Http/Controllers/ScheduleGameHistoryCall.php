@@ -18,9 +18,12 @@ class ScheduleGameHistoryCall extends Controller
 
     public function __invoke()
     {
-        ini_set('memory_limit', '256M');
-
         Log::info('Triggering scheduled game history call');
+
+        $now = Carbon::now();
+        $reference = $now->second(0);
+        $startTime = $reference->copy()->addMinutes(-20);
+        $endTime = $reference->copy()->addMinutes(-10);
 
         $filters = json_encode([
             'frgame' => "true",
@@ -29,8 +32,10 @@ class ScheduleGameHistoryCall extends Controller
             'casino' => ["3811"],
             'siaccounts' => "2",
             'daterange' => json_encode([
-                'startdate' => "2025-03-23 00:00:00",
-                'enddate' => "2025-03-23 00:05:00",
+                // 'startdate' => "2025-03-23 00:00:00",
+                // 'enddate' => "2025-03-23 00:05:00",
+                'startdate' => $startTime,
+                'enddate' => $endTime,
             ]),
             'time_zone_picker' => "Asia/Kuala_Lumpur",
             'reportBy' => "playercode,game,gamehour,sessionid",
@@ -45,10 +50,8 @@ class ScheduleGameHistoryCall extends Controller
             'outputs' => 'currencycode,gamehour,playercode,username,gamename,totalbets,totalwins,progressiveshare,jackpotwins',
             'jsonOptions' => json_encode(["includeLegend" => "none"]),
         ];
-        
-        $ch = curl_init();
 
-        Log::info('This is the filter', ['data' => json_decode($filters)]);
+        $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, env('API_BOT_URL'));
         curl_setopt($ch, CURLOPT_POST, true);
@@ -66,7 +69,7 @@ class ScheduleGameHistoryCall extends Controller
         $log->platform = 'midway';
         $log->log_ticket = $this->uuid;
         $log->save();
-        
+
         $response = curl_exec($ch);
 
         if (curl_errno($ch)) {
@@ -76,7 +79,7 @@ class ScheduleGameHistoryCall extends Controller
             $log->log_message = 'Error occured during scheduled API call';
             $log->save();
         } else {
-            // Log::info('Successful API call', ['response' => $response]);
+            Log::info('Successful API call');
             $log->status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $log->log_message = 'Successful scheduled API call';
             $log->save();
@@ -85,7 +88,6 @@ class ScheduleGameHistoryCall extends Controller
         curl_close($ch);
 
         $encodedResponse = json_decode($response);
-        // Log::info('Showing response', ['response' => $encodedResponse]);
 
         $responseData = $encodedResponse->data;
 
@@ -93,11 +95,12 @@ class ScheduleGameHistoryCall extends Controller
             ImsAggregatedStatistics::create([
                 'player_name' => $item->username ?? null,
                 'ims_game_name' => $item->gamename ?? null,
-                'bet' => $item->totalbets ?? null,
+                'round_code' => $item->gamecode ?? null,
+                'bet' => $item->bet ?? null,
                 'win' => $item->totalwins ?? null,
                 'prog_bet' => $item->progressiveshare ?? null,
-                'prog_win' => $item->jackpotwins ?? null,
-                'game_date' => Carbon::parse($item->gamehour)->format('Y-m-d H:i:s') ?? null,
+                'prog_win' => $item->jackpotwin ?? null,
+                'game_date' => $item->gamedate ?? null,
                 'currency' => $item->currencycode ?? null,
             ]);
         }
