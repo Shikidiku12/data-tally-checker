@@ -12,6 +12,6 @@ class Game extends Model
 
     public function imsRoundHistory(): HasMany
     {
-        return $this->hasMany(ImsRoundHistory::class);
+        return $this->hasMany(ImsAggregatedGames::class);
     }
 }

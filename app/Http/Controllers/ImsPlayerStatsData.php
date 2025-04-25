@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ImsAggregatedStatistics;
+use App\Models\ImsPlayerStats;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
-class ImsGameHistoryData extends Controller
+class ImsPlayerStatsData extends Controller
 {
     public function __invoke(Request $request)
     {
         $playerInput = $request->filled('player') ? $request->input('player') : false;
-        $gameInput = $request->filled('game') ? $request->input('game') : false;
         $filterColumn = $request->input('filterColumn');
 
         $firstDay = Carbon::today()->startOfMonth()->toDateString();
@@ -27,14 +25,13 @@ class ImsGameHistoryData extends Controller
 
         $dailyColumn = in_array('daily', $filterColumnArray) ? DB::raw('DATE(game_date)') : null;
         $playerColumn = in_array('player', $filterColumnArray) ? 'player_name' : null;
-        $gameColumn = in_array('game', $filterColumnArray) ? 'ims_game_name' : null;
 
         $selectColumns = [];
         if (in_array('daily', $filterColumnArray)) $selectColumns[] = 'DATE(game_date) as day';
         if (in_array('player', $filterColumnArray)) $selectColumns[] = 'player_name';
         if (in_array('game', $filterColumnArray)) $selectColumns[] = 'ims_game_name';
 
-        $groupByColumns = array_filter([$dailyColumn, $playerColumn, $gameColumn]);
+        $groupByColumns = array_filter([$dailyColumn, $playerColumn]);
         $groupByColumns[] = 'currency';
 
         $selectRawString = implode(', ', $selectColumns) . ",
@@ -45,12 +42,9 @@ class ImsGameHistoryData extends Controller
             SUM(prog_win) as prog_win
         ";
 
-        $data = ImsAggregatedStatistics::selectRaw($selectRawString)
+        $data = ImsPlayerStats::selectRaw($selectRawString)
             ->when($playerInput !== false, function ($query) use ($playerInput) {
                 return $query->where('player_name', $playerInput);
-            })
-            ->when($gameInput !== false, function ($query) use ($gameInput) {
-                return $query->where('ims_game_name', $gameInput);
             })
             ->when(!empty($groupByColumns), function ($query) use ($groupByColumns) {
                 return $query->groupBy(...$groupByColumns);

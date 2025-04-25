@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ImsAggregatedStatistics;
-use App\Models\ImsRoundHistory;
+use App\Models\ImsAggregatedGames;
 use App\Models\LogRecord;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-class RawDataPull extends Controller
+class ImsAggregatedGamesRawDataPull extends Controller
 {
     public function __invoke(Request $request)
     {
@@ -48,6 +47,7 @@ class RawDataPull extends Controller
 
         // ###################
 
+        // Aggregated game stats
         $filters = json_encode([
             'frgame' => "true",
             'sdin' => "2",
@@ -71,6 +71,8 @@ class RawDataPull extends Controller
             'outputs' => 'currencycode,gamehour,playercode,username,gamename,totalbets,totalwins,progressiveshare,jackpotwins',
             'jsonOptions' => json_encode(["includeLegend" => "none"]),
         ];
+
+        // ##########################
 
         $ch = curl_init();
 
@@ -135,7 +137,7 @@ class RawDataPull extends Controller
         }
 
         foreach ($chunkedData as $data) {
-            ImsAggregatedStatistics::insert($data);
+            ImsAggregatedGames::insert($data);
         }
 
         return response()->json($responseData, 200)

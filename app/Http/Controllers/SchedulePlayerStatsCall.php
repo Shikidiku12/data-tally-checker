@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ImsAggregatedStatistics;
+use App\Models\ImsPlayerStats;
 use App\Models\LogRecord;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-class ScheduleGameHistoryCall extends Controller
+class SchedulePlayerStatsCall extends Controller
 {
     protected $uuid;
 
@@ -21,35 +22,34 @@ class ScheduleGameHistoryCall extends Controller
         Log::info('Triggering scheduled game history call');
 
         $now = Carbon::now();
-        $reference = $now->second(0);
-        $startTime = $reference->copy()->addMinutes(-20);
-        $endTime = $reference->copy()->addMinutes(-10);
+        $startTime = $now->copy()->subDays(3)->format('Y-m-d');
+        $endTime = $now->copy()->subDays(2)->format('Y-m-d');
 
-        $filters = json_encode([
-            'frgame' => "true",
-            'sdin' => "2",
-            'frozen' => "3",
-            'casino' => ["3811"],
-            'siaccounts' => "2",
-            'daterange' => json_encode([
-                // 'startdate' => "2025-03-23 00:00:00",
-                // 'enddate' => "2025-03-23 00:05:00",
-                'startdate' => $startTime,
-                'enddate' => $endTime,
-            ]),
-            'time_zone_picker' => "Asia/Kuala_Lumpur",
-            'reportBy' => "playercode,game,gamehour,sessionid",
-        ]);
+        $filters = [
+            "hasdeposited" => "3",
+            "hasbet" => "3",
+            "frozen" => "3",
+            "sdin" => "2",
+            "casino" => ["3811"],
+            "siaccounts" => "2",
+            "daterange" => [
+                "startdate" => $startTime,
+                "enddate" => $endTime,
+            ],
+            "reportBy" => "date1,username",
+        ];
 
         $formData = [
-            'reportId' => 'Reporting___Aggregated_games',
-            'configurationCode' => '258701',
+            'reportId' => 'Reporting___Player_statistics',
+            'configurationCode' => '259889',
             'format' => 'json',
             'apikey' => 'AK-2-Dv7dryci5qBjqOr0eXLgF30DQ55-JBwWN9crxmc-LL',
-            'filters' => $filters,
-            'outputs' => 'currencycode,gamehour,playercode,username,gamename,totalbets,totalwins,progressiveshare,jackpotwins',
+            'filters' => json_encode($filters),
+            'outputs' => 'currency,statsdate,username,bets,wins,progressiveshare,progressivewins',
             'jsonOptions' => json_encode(["includeLegend" => "none"]),
         ];
+
+        Log::info('This is the filter: ', ['filters' => $filters]);
 
         $ch = curl_init();
 
@@ -72,6 +72,8 @@ class ScheduleGameHistoryCall extends Controller
 
         $response = curl_exec($ch);
 
+        Log::info('Response: ', ['data' => $response]);
+
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
             Log::info('Error: ', ['error' => $response]);
@@ -89,19 +91,19 @@ class ScheduleGameHistoryCall extends Controller
 
         $encodedResponse = json_decode($response);
 
-        $responseData = $encodedResponse->data;
+        // Log::info('Scheduler response: ', ['data' => $encodedResponse]);
+
+        $responseData = $encodedResponse->data;        
 
         foreach ($responseData as $item) {
-            ImsAggregatedStatistics::create([
+            ImsPlayerStats::create([
                 'player_name' => $item->username ?? null,
-                'ims_game_name' => $item->gamename ?? null,
-                'round_code' => $item->gamecode ?? null,
-                'bet' => $item->bet ?? null,
-                'win' => $item->totalwins ?? null,
+                'bet' => $item->bets ?? null,
+                'win' => $item->wins ?? null,
                 'prog_bet' => $item->progressiveshare ?? null,
-                'prog_win' => $item->jackpotwin ?? null,
-                'game_date' => $item->gamedate ?? null,
-                'currency' => $item->currencycode ?? null,
+                'prog_win' => $item->progressivewins ?? null,
+                'game_date' => $item->statsdate ?? null,
+                'currency' => $item->currency ?? null,
             ]);
         }
     }
