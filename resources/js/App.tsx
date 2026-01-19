@@ -13,7 +13,7 @@ const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route path="/" element={<AggregatedGamesMidwayTallyData />}></Route>
+          <Route path="/" element={<PlayerStatsMidwayTallyData />}></Route>
           <Route path="/data-tally/midway/aggregated-games" element={<AggregatedGamesMidwayTallyData />}></Route>
           <Route path="/data-tally/midway/playerstats" element={<PlayerStatsMidwayTallyData />}></Route>
           <Route path="/raw/aggregated-games" element={<AggregatedGamesRawDataRequest />}></Route>

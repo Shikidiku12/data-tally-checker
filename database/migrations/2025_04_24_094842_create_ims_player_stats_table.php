@@ -18,10 +18,11 @@ return new class extends Migration
             // $table->unsignedBigInteger("mw_game_code_id")->nullable();
             // $table->foreign("mw_game_code_id")->references('id')->on('game');
             $table->string("currency", length: 45);
-            $table->decimal('bet', total: 20, places: 4);
-            $table->decimal('win', total: 20, places: 4);
-            $table->decimal('prog_bet', total: 10, places: 4);
-            $table->decimal('prog_win', total: 10, places: 4);
+            $table->decimal('house_earning', total: 40, places: 4);
+            $table->decimal('bet', total: 40, places: 4);
+            $table->decimal('win', total: 40, places: 4);
+            $table->decimal('prog_bet', total: 20, places: 4);
+            $table->decimal('prog_win', total: 20, places: 4);
             $table->dateTime('game_date')->nullable();
             $table->timestamps();
         });

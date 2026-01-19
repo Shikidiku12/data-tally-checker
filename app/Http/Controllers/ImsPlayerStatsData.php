@@ -6,11 +6,13 @@ use App\Models\ImsPlayerStats;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ImsPlayerStatsData extends Controller
 {
     public function __invoke(Request $request)
     {
+        // Setting up of query params to fetch data in the playerstats database
         $playerInput = $request->filled('player') ? $request->input('player') : false;
         $filterColumn = $request->input('filterColumn');
 
@@ -42,6 +44,7 @@ class ImsPlayerStatsData extends Controller
             SUM(prog_win) as prog_win
         ";
 
+        // Fetch data in DB
         $data = ImsPlayerStats::selectRaw($selectRawString)
             ->when($playerInput !== false, function ($query) use ($playerInput) {
                 return $query->where('player_name', $playerInput);
