@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('ims_aggregated_statistics', function (Blueprint $table) {
+        Schema::create('ims_aggregated_games', function (Blueprint $table) {
             $table->id();
             $table->string("player_name", length: 250);
             $table->string("ims_game_name", length: 250);
             $table->unsignedBigInteger("mw_game_code_id")->nullable();
             $table->foreign("mw_game_code_id")->references('id')->on('game');
             $table->string("currency", length: 45);
-            $table->decimal('bet', total: 10, places: 4);
-            $table->decimal('win', total: 10, places: 4);
+            $table->decimal('bet', total: 20, places: 4);
+            $table->decimal('win', total: 20, places: 4);
             $table->decimal('prog_bet', total: 10, places: 4);
             $table->decimal('prog_win', total: 10, places: 4);
             $table->dateTime('game_date')->nullable();
@@ -26,6 +26,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('ims_aggregated_statistics');
+        Schema::dropIfExists('ims_aggregated_games');
     }
 };

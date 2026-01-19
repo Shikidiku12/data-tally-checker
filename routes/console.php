@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Controllers\ScheduleGameHistoryCall;
+use App\Http\Controllers\ScheduleAggregatedGamesCall;
+use App\Http\Controllers\ScheduledDataComparison;
+use App\Http\Controllers\SchedulePlayerStatsCall;
 use App\Models\LogRecord;
-use Illuminate\Foundation\Console\ClosureCommand;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -16,9 +17,12 @@ $uuid = null;
 Schedule::call(function () use (&$uuid) {
     $uuid = Str::uuid()->toString();
     Log::info('uuid', ['uuid' => $uuid]);
-    (new ScheduleGameHistoryCall($uuid))();
+    // (new ScheduledDataComparison())();
+    app(ScheduledDataComparison::class)->compareAndInvestigate($uuid);
 })
-    ->everyMinute()
+    // ->daily()
+    // ->everyTwoMinutes()
+    ->everyThreeMinutes()
     ->onFailure(function () use (&$uuid) {
         if (!$uuid) {
             $uuid = Str::uuid()->toString();

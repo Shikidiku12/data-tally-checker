@@ -5,17 +5,17 @@ import dayjs, { Dayjs } from 'dayjs';
 import { DatePicker, DateTimePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 
-const RawDataRequest = () => {
+const PlayerStatsRawDataRequest = () => {
   const [data, setData] = useState([]);
   const [platform, setPlatform] = useState('midway')
   const [startDate, setStartDate] = useState<Dayjs | null>(null);
   const [endDate, setEndDate] = useState<Dayjs | null>(null);
 
   const handleSearch = () => {
-    const formattedStartDate = startDate ? startDate.format('YYYY-MM-DD HH:mm:ss') : '';
-    const formattedEndDate = endDate ? endDate.format('YYYY-MM-DD HH:mm:ss') : '';
+    const formattedStartDate = startDate ? startDate.format('YYYY-MM-DD') : '';
+    const formattedEndDate = endDate ? endDate.format('YYYY-MM-DD') : '';
 
-    axios.get(`${import.meta.env.VITE_API_URL}/api/raw-data`, {
+    axios.get(`${import.meta.env.VITE_API_URL}/api/raw-data/playerstats`, {
       params: {
         startDate: formattedStartDate,
         endDate: formattedEndDate,
@@ -40,7 +40,7 @@ const RawDataRequest = () => {
             <Box>
               <InputLabel id="start-date">Start Date</InputLabel>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DateTimePicker
+                <DatePicker
                   label="Start Date"
                   onChange={(newValue) => setStartDate(newValue)} />
               </LocalizationProvider>
@@ -50,7 +50,7 @@ const RawDataRequest = () => {
             <Box>
               <InputLabel id="end-date">End Date</InputLabel>
               <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DateTimePicker
+                <DatePicker
                   label="End Date"
                   onChange={(newValue) => setEndDate(newValue)} />
               </LocalizationProvider>
@@ -78,8 +78,10 @@ const RawDataRequest = () => {
           <Table sx={{ minWidth: 650 }} size="small" aria-label="a dense table">
             <TableHead>
               <TableRow>
-                <TableCell>Day</TableCell>
+                <TableCell>Date</TableCell>
                 <TableCell align="right">Currency</TableCell>
+                <TableCell align="right">Username</TableCell>
+                <TableCell align="right">Game</TableCell>
                 <TableCell align="right">Bet</TableCell>
                 <TableCell align="right">Win</TableCell>
                 <TableCell align="right">Progressive Bet</TableCell>
@@ -92,12 +94,14 @@ const RawDataRequest = () => {
                   key={key}
                   sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
                 >
-                  <TableCell component="th" scope="row">{row.day}</TableCell>
+                  <TableCell component="th" scope="row">{row.statsdate}</TableCell>
                   <TableCell align="right">{row.currency}</TableCell>
-                  <TableCell align="right">{row.bet}</TableCell>
-                  <TableCell align="right">{row.win}</TableCell>
-                  <TableCell align="right">{row.prog_bet}</TableCell>
-                  <TableCell align="right">{row.prog_win}</TableCell>
+                  <TableCell align="right">{row.username}</TableCell>
+                  <TableCell align="right">{row.gamename}</TableCell>
+                  <TableCell align="right">{row.bets}</TableCell>
+                  <TableCell align="right">{row.wins}</TableCell>
+                  <TableCell align="right">{row.progressiveshare}</TableCell>
+                  <TableCell align="right">{row.progressivewins}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -108,4 +112,4 @@ const RawDataRequest = () => {
   )
 }
 
-export default RawDataRequest
+export default PlayerStatsRawDataRequest

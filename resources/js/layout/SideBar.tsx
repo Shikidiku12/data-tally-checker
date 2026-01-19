@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom'
 
 const SideBar = ({ toggleDrawer }) => {
   const optionList = [
-    { 'option': 'Midway Integration', 'path': 'midway' },
-    // { 'option': 'Raw Data Pull', 'path': 'raw' },
+    // { 'option': 'Gamestats Data Comparison', 'path': 'data-tally/midway/aggregated-games' },
+    { 'option': 'Data Comparison', 'path': 'data-tally/midway/playerstats' },
+    // { 'option': 'Gamestats Raw Data Pull', 'path': 'raw/aggregated-games' },
+    { 'option': 'Raw Data Pull', 'path': 'raw/playerstats' },
     { 'option': 'Log Records', 'path': 'log-record' },
   ]
 

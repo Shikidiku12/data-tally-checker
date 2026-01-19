@@ -6,10 +6,9 @@ import Paper from '@mui/material/Paper';
 const filterColumnOptions = [
   'daily',
   'player',
-  'game',
 ];
 
-const MidwayTallyData = () => {
+const PlayerStatsMidwayTallyData = () => {
   const [data, setData] = useState([]);
   const [formData, setFormData] = useState({
     game: "",
@@ -18,17 +17,6 @@ const MidwayTallyData = () => {
   const [filterColumn, setFilterColumn] = useState(['daily']);
   const [filterOption, setFilterOption] = useState<string[]>(['daily']);
   const filterOptionRef = useRef<string[]>(['daily']);
-
-  // const filterColumnRef = useRef<string[]>(["daily"]);
-
-  // const handleFilterChange = (event: SelectChangeEvent<typeof filterColumn>) => {
-  //   const {
-  //     target: { value },
-  //   } = event;
-  //   setFilterOption(
-  //     typeof value === 'string' ? value.split(',') : value,
-  //   );
-  // };
 
   const handleFilterChange = (event: SelectChangeEvent<typeof filterOptionRef.current>) => {
     const { target: { value } } = event;
@@ -44,9 +32,8 @@ const MidwayTallyData = () => {
   };
 
   function init() {
-    axios.get(`${import.meta.env.VITE_API_URL}/api/game-history/midway`, {
+    axios.get(`${import.meta.env.VITE_API_URL}/api/data-tally/midway/playerstats`, {
       params: {
-        game: formData.game,
         player: formData.player,
         // filterColumn: filterColumn.join(),
         filterColumn: filterOptionRef.current.join()
@@ -129,7 +116,6 @@ const MidwayTallyData = () => {
               <TableRow>
                 {filterColumn.includes('daily') && <TableCell>Day</TableCell>}
                 {filterColumn.includes('player') && <TableCell>Player</TableCell>}
-                {filterColumn.includes('game') && <TableCell>Game</TableCell>}
                 <TableCell align="right">Currency</TableCell>
                 <TableCell align="right">Bet</TableCell>
                 <TableCell align="right">Win</TableCell>
@@ -145,7 +131,6 @@ const MidwayTallyData = () => {
                 >
                   {filterColumn.includes('daily') && <TableCell component="th" scope="row">{row.day}</TableCell>}
                   {filterColumn.includes('player') && <TableCell component="th" scope="row">{row.player_name}</TableCell>}
-                  {filterColumn.includes('game') && <TableCell component="th" scope="row">{row.ims_game_name}</TableCell>}
                   <TableCell align="right">{row.currency}</TableCell>
                   <TableCell align="right">{row.bet}</TableCell>
                   <TableCell align="right">{row.win}</TableCell>
@@ -161,4 +146,4 @@ const MidwayTallyData = () => {
   )
 }
 
-export default MidwayTallyData
+export default PlayerStatsMidwayTallyData

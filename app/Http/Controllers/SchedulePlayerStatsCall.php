@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ImsAggregatedStatistics;
+use App\Models\ImsPlayerStats;
 use App\Models\LogRecord;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-class ScheduleGameHistoryCall extends Controller
+class SchedulePlayerStatsCall extends Controller
 {
     protected $uuid;
 
@@ -18,37 +19,39 @@ class ScheduleGameHistoryCall extends Controller
 
     public function __invoke()
     {
-        ini_set('memory_limit', '256M');
-
         Log::info('Triggering scheduled game history call');
 
-        $filters = json_encode([
-            'frgame' => "true",
-            'sdin' => "2",
-            'frozen' => "3",
-            'casino' => ["3811"],
-            'siaccounts' => "2",
-            'daterange' => json_encode([
-                'startdate' => "2025-03-23 00:00:00",
-                'enddate' => "2025-03-23 00:05:00",
-            ]),
-            'time_zone_picker' => "Asia/Kuala_Lumpur",
-            'reportBy' => "playercode,game,gamehour,sessionid",
-        ]);
+        $now = Carbon::now();
+        $startTime = $now->copy()->subDays(3)->format('Y-m-d');
+        $endTime = $now->copy()->subDays(2)->format('Y-m-d');
+
+        $filters = [
+            "hasdeposited" => "3",
+            "hasbet" => "3",
+            "frozen" => "3",
+            "sdin" => "2",
+            "casino" => ["3811"],
+            "siaccounts" => "2",
+            "daterange" => [
+                "startdate" => $startTime,
+                "enddate" => $endTime,
+            ],
+            "reportBy" => "date1,username",
+        ];
 
         $formData = [
-            'reportId' => 'Reporting___Aggregated_games',
-            'configurationCode' => '258701',
+            'reportId' => 'Reporting___Player_statistics',
+            'configurationCode' => '259889',
             'format' => 'json',
             'apikey' => 'AK-2-Dv7dryci5qBjqOr0eXLgF30DQ55-JBwWN9crxmc-LL',
-            'filters' => $filters,
-            'outputs' => 'currencycode,gamehour,playercode,username,gamename,totalbets,totalwins,progressiveshare,jackpotwins',
+            'filters' => json_encode($filters),
+            'outputs' => 'currency,statsdate,username,bets,wins,progressiveshare,progressivewins',
             'jsonOptions' => json_encode(["includeLegend" => "none"]),
         ];
-        
-        $ch = curl_init();
 
-        Log::info('This is the filter', ['data' => json_decode($filters)]);
+        Log::info('This is the filter: ', ['filters' => $filters]);
+
+        $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, env('API_BOT_URL'));
         curl_setopt($ch, CURLOPT_POST, true);
@@ -66,8 +69,10 @@ class ScheduleGameHistoryCall extends Controller
         $log->platform = 'midway';
         $log->log_ticket = $this->uuid;
         $log->save();
-        
+
         $response = curl_exec($ch);
+
+        Log::info('Response: ', ['data' => $response]);
 
         if (curl_errno($ch)) {
             Log::info('Error ecnountered');
@@ -76,7 +81,7 @@ class ScheduleGameHistoryCall extends Controller
             $log->log_message = 'Error occured during scheduled API call';
             $log->save();
         } else {
-            // Log::info('Successful API call', ['response' => $response]);
+            Log::info('Successful API call');
             $log->status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $log->log_message = 'Successful scheduled API call';
             $log->save();
@@ -85,20 +90,20 @@ class ScheduleGameHistoryCall extends Controller
         curl_close($ch);
 
         $encodedResponse = json_decode($response);
-        // Log::info('Showing response', ['response' => $encodedResponse]);
 
-        $responseData = $encodedResponse->data;
+        // Log::info('Scheduler response: ', ['data' => $encodedResponse]);
+
+        $responseData = $encodedResponse->data;        
 
         foreach ($responseData as $item) {
-            ImsAggregatedStatistics::create([
+            ImsPlayerStats::create([
                 'player_name' => $item->username ?? null,
-                'ims_game_name' => $item->gamename ?? null,
-                'bet' => $item->totalbets ?? null,
-                'win' => $item->totalwins ?? null,
+                'bet' => $item->bets ?? null,
+                'win' => $item->wins ?? null,
                 'prog_bet' => $item->progressiveshare ?? null,
-                'prog_win' => $item->jackpotwins ?? null,
-                'game_date' => Carbon::parse($item->gamehour)->format('Y-m-d H:i:s') ?? null,
-                'currency' => $item->currencycode ?? null,
+                'prog_win' => $item->progressivewins ?? null,
+                'game_date' => $item->statsdate ?? null,
+                'currency' => $item->currency ?? null,
             ]);
         }
     }
